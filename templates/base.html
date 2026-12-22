@@ -4,15 +4,15 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}{{ site_name }}{% endblock %}</title>
-    {# Pages that render one document pass it as `post`; it supplies the title and description. Listings pass `page`. #}
-    <meta name="description" content="{% firstof post.excerpt site_description %}">
+    {# Pages that render one document pass it as `post`; it supplies the title and description. Listings pass `page`. Other pages may pass `meta_title` and `meta_description`. #}
+    <meta name="description" content="{% firstof post.excerpt meta_description site_description %}">
     <meta name="author" content="{{ site_author }}">
     <link rel="canonical" href="{{ site_url }}{{ request.path }}{% if page.number > 1 %}?page={{ page.number }}{% endif %}">
     <meta property="og:site_name" content="{{ site_name }}">
     <meta property="og:locale" content="en_GB">
     <meta property="og:type" content="{% if post %}article{% else %}website{% endif %}">
-    <meta property="og:title" content="{% firstof post.title site_name %}">
-    <meta property="og:description" content="{% firstof post.excerpt site_description %}">
+    <meta property="og:title" content="{% firstof post.title meta_title site_name %}">
+    <meta property="og:description" content="{% firstof post.excerpt meta_description site_description %}">
     <meta property="og:url" content="{{ site_url }}{{ request.path }}{% if page.number > 1 %}?page={{ page.number }}{% endif %}">
     {% if post %}<meta property="article:published_time" content="{{ post.date|date:'Y-m-d' }}">{% endif %}
     <link rel="alternate" type="application/atom+xml" title="{{ site_name }} feed" href="/feed.xml">
@@ -24,6 +24,7 @@
     <header class="masthead">
       <a class="wordmark" href="/">{{ site_name }}</a>
       <nav aria-label="Primary">
+        <a href="/research">Research</a>
         <a href="/about">About</a>
         <a href="/now">Now</a>
         <a href="/archive/">Archive</a>

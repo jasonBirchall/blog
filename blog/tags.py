@@ -17,6 +17,7 @@ from pydantic import BaseModel, ConfigDict, StringConstraints, ValidationError
 SLUG_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 
 _Description = Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)]
+_Name = Annotated[str, StringConstraints(strip_whitespace=True, max_length=50)]
 
 
 class TagVocabularyError(Exception):
@@ -28,8 +29,15 @@ class TagDefinition(BaseModel):
 
     model_config = ConfigDict(frozen=True, extra="forbid")
     slug: str
+    # Only needed where the slug does not read well as a name ("ai-native").
+    name: _Name = ""
     description: _Description = ""
     theme: bool = False
+
+    @property
+    def label(self) -> str:
+        """The name to show a reader: `name`, or the slug in sentence case."""
+        return self.name or self.slug.replace("-", " ").capitalize()
 
 
 class _TagFile(BaseModel):
@@ -44,7 +52,7 @@ def load_tag_definitions(path: Path) -> tuple[TagDefinition, ...]:
         parsed = _TagFile.model_validate(raw)
     except ValidationError as exc:
         raise TagVocabularyError(
-            f"tags.yml must hold a flat list of slugs or slug/description/theme "
+            f"tags.yml must hold a flat list of slugs or slug/name/description/theme "
             f"mappings under 'tags': {exc}"
         ) from exc
 

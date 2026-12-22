@@ -46,6 +46,31 @@ class DescribeWriting:
         assert "<p>A summary sentence.</p>" in post.body_html
         assert post.excerpt == "A summary sentence."
 
+    def it_strips_markdown_formatting_from_the_excerpt(self) -> None:
+        docs = {
+            "a.md": _doc(
+                slug="a", body="_Tools:_ **auditd**, `sigma` & [docs](https://e.test), [[b]]."
+            ),
+            "b.md": _doc(slug="b", body="Other."),
+        }
+        sync_content(docs, VOCAB, write=True)
+        assert Post.objects.get(slug="a").excerpt == "Tools: auditd, sigma & docs, A Title."
+
+    def it_keeps_markup_shaped_text_as_text_in_the_excerpt(self) -> None:
+        sync_content({"a.md": _doc(slug="a", body="Use `<b>` when 1 < 2.")}, VOCAB, write=True)
+        assert Post.objects.get(slug="a").excerpt == "Use <b> when 1 < 2."
+
+    def it_cuts_a_long_excerpt_at_a_sentence_end(self) -> None:
+        first, second = "One " * 40 + "end.", "Two " * 40 + "end."
+        sync_content({"a.md": _doc(slug="a", body=f"{first} {second}")}, VOCAB, write=True)
+        assert Post.objects.get(slug="a").excerpt == first
+
+    def it_cuts_an_overlong_first_sentence_between_words(self) -> None:
+        sync_content({"a.md": _doc(slug="a", body=("word, " * 100).strip())}, VOCAB, write=True)
+        excerpt = Post.objects.get(slug="a").excerpt
+        assert len(excerpt) <= 283
+        assert excerpt.endswith("word...")
+
     def it_updates_an_existing_post(self) -> None:
         sync_content({"a.md": _doc(slug="a", body="One")}, VOCAB, write=True)
         report = sync_content({"a.md": _doc(slug="a", body="Two")}, VOCAB, write=True)

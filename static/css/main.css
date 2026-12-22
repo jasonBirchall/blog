@@ -98,7 +98,8 @@ table {
 
 .masthead nav {
   display: flex;
-  gap: 1rem;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
   font-size: 0.9rem;
 }
 
@@ -179,6 +180,12 @@ img { max-width: 100%; height: auto; }
 .tag-list { list-style: none; padding: 0; margin: 0; columns: 14rem; }
 .tag-list li { margin: 0 0 0.4rem; }
 .tag-count { font-family: var(--sans); font-size: 0.8rem; color: var(--muted); }
+
+/* Research: the theme list, and a theme page's definition under its title. */
+.theme-list { list-style: none; padding: 0; }
+.theme-list h2 { margin: 1.5rem 0 0.25rem; }
+.lead, .theme-list p { color: var(--muted); }
+.unpublished { font-family: var(--sans); font-size: 0.85rem; }
 
 /* Archive: dense year-grouped list, no pagination. */
 .archive-list { list-style: none; padding: 0; }

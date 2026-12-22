@@ -12,7 +12,7 @@ import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from blog.enums import Status
+from blog.enums import RESERVED_SLUGS, Status
 from blog.models import Post
 
 logger = logging.getLogger(__name__)
@@ -39,7 +39,10 @@ class SnapshotReport:
 def snapshot_new_posts(base_url: str, *, fetch: Fetch = _save_page_now) -> SnapshotReport:
     base = base_url.rstrip("/")
     snapshotted = failed = 0
-    posts = Post.objects.filter(is_active=True, status=Status.PUBLISHED.value, archived=False)
+    # Reserved slugs have no page at /posts/<slug>, only a redirect.
+    posts = Post.objects.filter(
+        is_active=True, status=Status.PUBLISHED.value, archived=False
+    ).exclude(slug__in=RESERVED_SLUGS)
     for post in posts:
         if fetch(f"{base}/posts/{post.slug}"):
             post.archived = True

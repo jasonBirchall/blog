@@ -81,6 +81,7 @@ python-version = "3.12"
 include = [
   "tests/integration/**",
   "blog/models.py",
+  "blog/research.py",
   "blog/sync.py",
   "blog/search.py",
   "blog/feeds.py",

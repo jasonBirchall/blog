@@ -9,7 +9,8 @@ import datetime
 from django.contrib.sitemaps import Sitemap
 
 from blog.enums import RESERVED_PAGES, RESERVED_SLUGS, Status
-from blog.models import Post, Tag
+from blog.models import Post
+from blog.research import tags_in_use, themes_with_intro
 
 
 class PostSitemap(Sitemap):
@@ -34,25 +35,22 @@ class TagSitemap(Sitemap):
     changefreq = "weekly"
     priority = 0.4
 
-    def items(self) -> list[Tag]:
-        return list(
-            Tag.objects.filter(posts__is_active=True, posts__status=Status.PUBLISHED.value)
-            .distinct()
-            .order_by("slug")
-        )
+    def items(self) -> list[str]:
+        # Exactly the tag pages that answer 200: see views.tag_detail.
+        return sorted(tags_in_use() | themes_with_intro())
 
     def location(self, item) -> str:
-        return f"/tags/{item.slug}"
+        return f"/tags/{item}"
 
 
 class StaticSitemap(Sitemap):
-    """Hand-authored top-level pages that are not posts: /, /now, /about."""
+    """Top-level pages that are not posts: /, /now, /about and /research."""
 
     changefreq = "monthly"
     priority = 0.5
 
     def items(self) -> list[str]:
-        return sorted(RESERVED_PAGES.values())
+        return sorted([*RESERVED_PAGES.values(), "/research"])
 
     def location(self, item) -> str:
         return item

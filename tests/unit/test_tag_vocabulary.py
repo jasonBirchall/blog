@@ -74,6 +74,15 @@ class DescribeTagDefinitions:
         path = _write(tmp_path, f"tags:\n{_THEME}  - python\n")
         assert load_tag_vocabulary(path) == ("complex-systems", "python")
 
+    def it_labels_a_tag_with_its_name_or_its_slug_in_sentence_case(self, tmp_path: Path) -> None:
+        named, plain = load_tag_definitions(
+            _write(
+                tmp_path, "tags:\n  - slug: ai-native\n    name: AI-native\n  - complex-systems\n"
+            )
+        )
+        assert named.label == "AI-native"
+        assert plain.label == "Complex systems"
+
     def it_rejects_a_theme_without_a_description(self, tmp_path: Path) -> None:
         path = _write(tmp_path, "tags:\n  - slug: complex-systems\n    theme: true\n")
         with pytest.raises(TagVocabularyError, match="description"):

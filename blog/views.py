@@ -4,12 +4,22 @@ from django.db.models import Count, Q
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, render
 
-from blog.enums import RESERVED_SLUGS, Status
+from blog.enums import RESERVED_SLUGS, Kind, Status, theme_intro_slug
 from blog.models import Post, Tag
+from blog.research import THEMES, themes_with_pages
 from blog.search import search_posts
+from blog.tags import TagDefinition
 
 _PAGE_SIZE = 20
 _PUBLISHED = Q(is_active=True, status=Status.PUBLISHED.value)
+# Section headings on a theme page, in the order the sections appear.
+_KIND_HEADINGS = {
+    Kind.ESSAY: "Essays",
+    Kind.NOTE: "Notes",
+    Kind.TIL: "Today I learned",
+    Kind.LINK: "Links",
+    Kind.QUOTE: "Quotations",
+}
 
 
 def _published_posts():
@@ -54,7 +64,46 @@ def tag_index(request: HttpRequest) -> HttpResponse:
     return render(request, "tag_index.html", {"tags": tags})
 
 
+def research(request: HttpRequest) -> HttpResponse:
+    live = themes_with_pages()
+    themes = [(theme, theme.slug in live) for theme in THEMES.values()]
+    return render(request, "research.html", {"themes": themes, "meta_title": "Research"})
+
+
+def _theme_detail(request: HttpRequest, theme: TagDefinition) -> HttpResponse:
+    """A research theme's tag page: authored introduction, then what is published."""
+    intro = Post.objects.filter(_PUBLISHED, slug=theme_intro_slug(theme.slug)).first()
+    posts = list(_published_posts().filter(tags__slug=theme.slug))
+    if intro is None and not posts:
+        raise Http404("Nothing published under this theme")
+    groups = [
+        (heading, [post for post in posts if post.kind == kind])
+        for kind, heading in _KIND_HEADINGS.items()
+    ]
+    related: list[tuple[TagDefinition, bool]] = []
+    if intro is not None:
+        # The introduction's own tags name its related themes. One without a
+        # page yet is shown unlinked, so the list can never hold a dead link.
+        live = themes_with_pages()
+        related = [
+            (THEMES[tag.slug], tag.slug in live)
+            for tag in intro.tags.all()
+            if tag.slug in THEMES and tag.slug != theme.slug
+        ]
+    context = {
+        "theme": theme,
+        "intro": intro,
+        "groups": [group for group in groups if group[1]],
+        "related": related,
+        "meta_title": theme.label,
+        "meta_description": theme.description,
+    }
+    return render(request, "theme_detail.html", context)
+
+
 def tag_detail(request: HttpRequest, slug: str) -> HttpResponse:
+    if slug in THEMES:
+        return _theme_detail(request, THEMES[slug])
     tag = get_object_or_404(Tag, slug=slug)
     posts = _published_posts().filter(tags=tag)
     # A tag row can exist with nothing published under it (only drafts use it, or

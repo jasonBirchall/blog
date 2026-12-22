@@ -4,6 +4,7 @@
 #
 # An entry is either a bare slug or a mapping:
 #   slug:        the tag, as it appears in frontmatter and in /tags/<slug>
+#   name:        display name, only where the slug reads badly as one
 #   description: one sentence saying what belongs under it (required for themes)
 #   theme:       true marks one of the site's canonical research themes
 #
@@ -13,7 +14,18 @@
 # - Tags are subjects only. The form of a post is its `kind` (essay, note, til,
 #   link, quote) and whether it is live is its `status`; neither belongs here.
 # - A tag with no published posts has no page and appears in no listing, so an
-#   unused theme costs nothing. Slugs are public URLs: add freely, rename never.
+#   unused tag costs nothing. Slugs are public URLs: add freely, rename never.
+#
+# Research themes (docs/adr/0007-research-theme-pages.md):
+# - /research lists every theme below, in this order, with its description.
+# - A theme's page is /tags/<slug>. It lists the published posts carrying the
+#   tag, grouped by kind, and exists once there is one, or once the theme's
+#   introduction is published.
+# - The introduction is content/research-<slug>.md: a `kind: note` whose body
+#   is the introduction (an "Open questions" section is ordinary Markdown) and
+#   whose `tags` name its related themes. It is never listed as a post.
+# - Adding or removing a theme also means editing RESEARCH_THEMES in
+#   blog/enums.py; the site refuses to start if the two lists differ.
 tags:
   # --- Research themes ---
   - slug: safety-engineering
@@ -32,6 +44,7 @@ tags:
     theme: true
     description: Shared engineering capabilities and enabling platforms.
   - slug: ai-native-engineering
+    name: AI-native engineering
     theme: true
     description: Engineering environments and practices designed for human and AI collaboration.
 

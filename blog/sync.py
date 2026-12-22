@@ -6,10 +6,13 @@ database half-written. Files that have vanished mark their posts inactive (a sof
 delete, never destructive). Derived fields (body_html, excerpt) are regenerated.
 """
 
+import html
+import re
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import nh3
 from django.db import connection, transaction
 
 from blog.enums import RESERVED_SLUGS, Status
@@ -21,6 +24,7 @@ from blog.tags import derive_tag_name
 from blog.wikilinks import SlugIndex
 
 _EXCERPT_LIMIT = 280
+_SENTENCE_BREAK = re.compile(r"(?<=[.!?])\s+")
 
 
 @dataclass(frozen=True)
@@ -39,11 +43,25 @@ def read_documents(content_dir: Path) -> dict[str, str]:
     }
 
 
-def _excerpt(body: str) -> str:
-    collapsed = " ".join(body.strip().split("\n\n", 1)[0].split())
-    if len(collapsed) <= _EXCERPT_LIMIT:
-        return collapsed
-    return collapsed[:_EXCERPT_LIMIT].rstrip() + "..."
+def _excerpt(body: str, index: SlugIndex) -> str:
+    """The first paragraph as plain text, cut to whole sentences if it is long.
+
+    The excerpt is shown as text (stream, feed summary, meta description), so
+    the paragraph is rendered and its tags dropped: otherwise Markdown markers
+    such as `_emphasis_` and `[[wikilinks]]` would show through.
+    """
+    rendered = render_markdown(body.strip().split("\n\n", 1)[0], slug_index=index)
+    text = " ".join(html.unescape(nh3.clean(rendered, tags=set())).split())
+    if len(text) <= _EXCERPT_LIMIT:
+        return text
+    kept = ""
+    for sentence in _SENTENCE_BREAK.split(text):
+        longer = f"{kept} {sentence}".strip()
+        if len(longer) > _EXCERPT_LIMIT:
+            break
+        kept = longer
+    # A first sentence over the limit: cut between words and say so.
+    return kept or text[:_EXCERPT_LIMIT].rsplit(" ", 1)[0].rstrip(",;:") + "..."
 
 
 def _render_html(body: str, index: SlugIndex) -> str:
@@ -119,7 +137,7 @@ def sync_content(
                     "kind": frontmatter.kind.value,
                     "body_markdown": doc.body,
                     "body_html": _render_html(doc.body, index),
-                    "excerpt": _excerpt(doc.body),
+                    "excerpt": _excerpt(doc.body, index),
                     "status": frontmatter.status.value,
                     "is_active": True,
                     **_block_fields(frontmatter),

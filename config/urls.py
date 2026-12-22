@@ -9,7 +9,7 @@ from django.contrib.sitemaps.views import sitemap
 from django.urls import path
 from django.views.generic.base import RedirectView
 
-from blog.enums import RESERVED_PAGES
+from blog.enums import RESERVED_PAGES, THEME_INTROS
 from blog.feeds import PostFeed
 from blog.sitemaps import PostSitemap, StaticSitemap, TagSitemap
 from blog.views import (
@@ -18,6 +18,7 @@ from blog.views import (
     home,
     now,
     post_detail,
+    research,
     robots_txt,
     search,
     tag_detail,
@@ -30,12 +31,13 @@ urlpatterns = [
     path("", home, name="home"),
     path("about", about, name="about"),
     path("now", now, name="now"),
+    path("research", research, name="research"),
     # Reserved slugs: wikilinks resolve [[now]]/[[about]] to /posts/<slug>;
-    # redirect each to its top-level page. Must precede the generic slug pattern
-    # to win the match.
+    # redirect each to its own page (a theme introduction's is the theme's tag
+    # page). Must precede the generic slug pattern to win the match.
     *[
         path(f"posts/{slug}", RedirectView.as_view(url=target, permanent=True))
-        for slug, target in RESERVED_PAGES.items()
+        for slug, target in {**RESERVED_PAGES, **THEME_INTROS}.items()
     ],
     path("posts/<slug:slug>", post_detail, name="post"),
     path("tags/", tag_index, name="tags"),

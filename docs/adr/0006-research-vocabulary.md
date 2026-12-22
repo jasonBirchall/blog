@@ -1,6 +1,7 @@
 # ADR-0006: Research themes are flagged tags in the one flat vocabulary
 
-- Status: Accepted
+- Status: Accepted; amended by [ADR-0007](0007-research-theme-pages.md), which
+  gives themes a display name and a page and shows their descriptions
 - Date: 2026-12-22
 
 ## Context

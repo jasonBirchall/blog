@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Research &middot; {{ site_name }}{% endblock %}
+{% block content %}
+  <h1>Research</h1>
+  <ul class="theme-list">
+    {% for theme, live in themes %}
+    <li>
+      <h2>{% if live %}<a href="/tags/{{ theme.slug }}">{{ theme.label }}</a>{% else %}{{ theme.label }}{% endif %}</h2>
+      <p>{{ theme.description }}{% if not live %} <span class="unpublished">Nothing published yet.</span>{% endif %}</p>
+    </li>
+    {% endfor %}
+  </ul>
+{% endblock %}

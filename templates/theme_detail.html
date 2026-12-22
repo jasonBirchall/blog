@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ theme.label }} &middot; {{ site_name }}{% endblock %}
+{% block content %}
+  <p class="post-meta"><a href="/research">Research</a></p>
+  <h1>{{ theme.label }}</h1>
+  <p class="lead">{{ theme.description }}</p>
+  {% if intro %}
+  <div class="post-body">
+    {# body_html is nh3-sanitised upstream at sync time, as in post_detail. #}
+    {{ intro.body_html|safe }}
+  </div>
+  {% endif %}
+  {% for heading, posts in groups %}
+  <section>
+    <h2>{{ heading }}</h2>
+    <ul class="archive-list">
+      {% for post in posts %}
+      <li><time datetime="{{ post.date|date:'Y-m-d' }}">{{ post.date|date:'j M Y' }}</time> <a href="/posts/{{ post.slug }}">{{ post.title }}</a></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% empty %}
+  <p class="unpublished">Nothing published under this theme yet.</p>
+  {% endfor %}
+  {% if related %}
+  <section>
+    <h2>Related themes</h2>
+    <ul>
+      {% for other, live in related %}
+      <li>{% if live %}<a href="/tags/{{ other.slug }}">{{ other.label }}</a>{% else %}{{ other.label }}{% endif %}: {{ other.description }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+{% endblock %}

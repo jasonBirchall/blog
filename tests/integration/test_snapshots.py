@@ -35,6 +35,16 @@ class DescribeSnapshot:
         assert calls == ["https://blog.test/posts/a"]
         assert Post.objects.get(slug="a").archived is True
 
+    def it_skips_reserved_pages_which_have_no_post_url(self) -> None:
+        _post("about")
+        _post("research-safety-engineering")
+        calls: list[str] = []
+        report = snapshot_new_posts(
+            "https://blog.test", fetch=lambda url: calls.append(url) or True
+        )
+        assert report.snapshotted == 0
+        assert calls == []
+
     def it_skips_already_archived_posts(self) -> None:
         _post("a", archived=True)
         report = snapshot_new_posts("https://blog.test", fetch=lambda url: True)
