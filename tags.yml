@@ -1,8 +1,42 @@
-# Controlled tag vocabulary. A post may only use slugs listed here; unknown
-# tags fail the linter. Slugs are lowercase and hyphenated, flat (no hierarchy).
-# Display names are derived by title-casing the slug. Curate this list yourself.
+# Controlled tag vocabulary: the only subject tags a post may use. Unknown tags
+# fail the linter. Slugs are lowercase and hyphenated, and the list is flat (no
+# hierarchy). See docs/adr/0006-research-vocabulary.md.
+#
+# An entry is either a bare slug or a mapping:
+#   slug:        the tag, as it appears in frontmatter and in /tags/<slug>
+#   description: one sentence saying what belongs under it (required for themes)
+#   theme:       true marks one of the site's canonical research themes
+#
+# Choosing tags for a post:
+# - Tag what the post is substantially about, not what it mentions in passing.
+# - A post may carry several themes, or none. Do not stretch a post to fit one.
+# - Tags are subjects only. The form of a post is its `kind` (essay, note, til,
+#   link, quote) and whether it is live is its `status`; neither belongs here.
+# - A tag with no published posts has no page and appears in no listing, so an
+#   unused theme costs nothing. Slugs are public URLs: add freely, rename never.
 tags:
+  # --- Research themes ---
+  - slug: safety-engineering
+    theme: true
+    description: Understanding and reducing unacceptable harm.
+  - slug: reliability-engineering
+    theme: true
+    description: Engineering systems that meet expected service requirements.
+  - slug: resilience-engineering
+    theme: true
+    description: Understanding how systems adapt under changing conditions.
+  - slug: complex-systems
+    theme: true
+    description: Emergence, feedback, interdependencies and systems thinking.
+  - slug: platform-engineering
+    theme: true
+    description: Shared engineering capabilities and enabling platforms.
+  - slug: ai-native-engineering
+    theme: true
+    description: Engineering environments and practices designed for human and AI collaboration.
+
+  # --- General and technology tags ---
+  - software-engineering
   - python
   - django
-  - software-engineering
   - ports-and-adapters

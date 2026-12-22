@@ -3,7 +3,7 @@ title: "Beyond Prompt Engineering: Building an AI-Native Engineering Team"
 slug: building-an-ai-native-engineering-team
 date: 2026-11-30
 kind: essay
-tags: [software-engineering]
+tags: [software-engineering, ai-native-engineering, platform-engineering]
 status: published
 ---
 

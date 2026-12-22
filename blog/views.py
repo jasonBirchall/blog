@@ -1,7 +1,7 @@
 from django.conf import settings
 from django.core.paginator import Paginator
 from django.db.models import Count, Q
-from django.http import HttpRequest, HttpResponse
+from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, render
 
 from blog.enums import RESERVED_SLUGS, Status
@@ -57,6 +57,10 @@ def tag_index(request: HttpRequest) -> HttpResponse:
 def tag_detail(request: HttpRequest, slug: str) -> HttpResponse:
     tag = get_object_or_404(Tag, slug=slug)
     posts = _published_posts().filter(tags=tag)
+    # A tag row can exist with nothing published under it (only drafts use it, or
+    # its posts were retagged). The index and sitemap omit such tags; so must this.
+    if not posts.exists():
+        raise Http404("No published posts under this tag")
     page = Paginator(posts, _PAGE_SIZE).get_page(request.GET.get("page"))
     return render(request, "tag_detail.html", {"tag": tag, "page": page})
 
