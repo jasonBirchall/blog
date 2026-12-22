@@ -7,7 +7,7 @@ tags: [safety-engineering, resilience-engineering]
 status: draft
 ---
 
-I think of myself as a student of complex systems: how they work, how they fail and what failures can teach us. This is the widest theme here, and the one the others lean on, because safety, reliability and resilience are properties of a whole system and not of any one part of it.
+This is the theme that feels the most uncomfortable here, and the one the others lean on: safety, reliability and resilience are properties of a whole system and not of any one part of it. I'm interested in how such systems work, how they fail and what the failures can teach us.
 
 ## Open questions
 

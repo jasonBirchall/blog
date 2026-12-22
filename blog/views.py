@@ -67,7 +67,14 @@ def tag_index(request: HttpRequest) -> HttpResponse:
 def research(request: HttpRequest) -> HttpResponse:
     live = themes_with_pages()
     themes = [(theme, theme.slug in live) for theme in THEMES.values()]
-    return render(request, "research.html", {"themes": themes, "meta_title": "Research"})
+    context = {
+        "themes": themes,
+        "meta_title": "Research",
+        "meta_description": (
+            "The subjects I study and write about, and what I have published under each."
+        ),
+    }
+    return render(request, "research.html", context)
 
 
 def _theme_detail(request: HttpRequest, theme: TagDefinition) -> HttpResponse:

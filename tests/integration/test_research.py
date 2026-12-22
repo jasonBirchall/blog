@@ -249,6 +249,7 @@ class DescribeResearchMetadata:
         assert "<title>Research &middot; Jason Birchall</title>" in head
         assert f'<link rel="canonical" href="{settings.SITE_URL}/research">' in head
         assert '<meta property="og:title" content="Research">' in head
+        assert '<meta name="description" content="The subjects I study and write about' in head
 
 
 class DescribeThemeConfiguration:

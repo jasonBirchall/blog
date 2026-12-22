@@ -51,6 +51,15 @@ class DescribeAuthoredExistence:
 
 
 class DescribeSecurityInvariants:
+    def it_shows_when_it_was_last_updated(self, client: Client) -> None:
+        text = "---\ntitle: Now\nslug: now\ndate: 2026-07-06\nupdated: 2026-12-22\nkind: note\n"
+        text += "tags: []\nstatus: published\n---\nBody."
+        assert sync_content({"now.md": text}, VOCAB, write=True).wrote
+        assert (
+            '<time datetime="2026-12-22">22 December 2026</time>'
+            in client.get("/now").content.decode()
+        )
+
     def it_ships_no_javascript(self, client: Client) -> None:
         _sync_now()
         assert "<script" not in client.get("/now").content.decode()
