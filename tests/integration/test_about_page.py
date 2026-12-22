@@ -2,7 +2,7 @@
 
 Covers the authored-existence contract (404 on absent/draft), the h-card
 microformat structure, and the site-wide invariants: no JavaScript, no cookies,
-valid HTML5. Cribbed from test_now_page.py minus the WakaTime stats.
+valid HTML5. Same shape as test_now_page.py.
 """
 
 import html5lib

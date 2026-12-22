@@ -5,7 +5,7 @@ from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, render
 
 from blog.enums import RESERVED_SLUGS, Status
-from blog.models import Post, Tag, WakaSnapshot
+from blog.models import Post, Tag
 from blog.search import search_posts
 
 _PAGE_SIZE = 20
@@ -66,14 +66,13 @@ def post_detail(request: HttpRequest, slug: str) -> HttpResponse:
 def now(request: HttpRequest) -> HttpResponse:
     # The page's existence is authored: 404 if content/now.md is absent or draft.
     post = get_object_or_404(Post, slug="now", is_active=True, status=Status.PUBLISHED.value)
-    snapshot = WakaSnapshot.latest_stats()
-    stats, fetched_at = snapshot if snapshot else (None, None)
-    return render(request, "now.html", {"post": post, "stats": stats, "fetched_at": fetched_at})
+    # Prose only, by decision: no activity telemetry on this page (ADR-0005).
+    return render(request, "now.html", {"post": post})
 
 
 def about(request: HttpRequest) -> HttpResponse:
     # As with now(), existence is authored: 404 if content/about.md is absent or
-    # draft. No data pipeline — the contact h-card lives in the template.
+    # draft. The contact h-card lives in the template.
     post = get_object_or_404(Post, slug="about", is_active=True, status=Status.PUBLISHED.value)
     return render(request, "about.html", {"post": post})
 

@@ -15,7 +15,5 @@ The thing I keep coming back to is Feedmark, the bookmarks-as-RSS reader I built
 while working out how browser extensions actually ship. I wrote up that whole
 saga in [[publishing-a-browser-extension-in-2026]] if you want the long version.
 
-The numbers below update themselves once a day, straight from my editor. The
-words up here I write by hand, and I change them when the shape of the work
-changes -- which is to say, not often. If the stats look stale, that probably
-just means I've been reading more than typing.
+I write this page by hand, and I change it when the shape of the work
+changes -- which is to say, not often.

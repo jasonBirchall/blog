@@ -97,7 +97,6 @@ while read -r sops_key pod_name; do
 done <<'EOF'
 django_secret_key                django_secret_key
 proton_smtp_token                proton_smtp_token
-wakatime_oauth_token                 wakatime_oauth_token
 TF_VAR_object_storage_access_key object_storage_access_key
 TF_VAR_object_storage_secret_key object_storage_secret_key
 EOF
@@ -176,31 +175,6 @@ systemctl --user enable --now blog-deploy.timer
 ```
 
 **3i. Observability (N6.7)** — see `deploy/observability/README.md` (TODO once landed).
-
-**3j. WakaTime stats sync** (the `/now` page's stats; N.7). The `wakatime_oauth_token`
-podman secret is already created in 3b. Create the metric directory the sync
-writes to (node-exporter reads it read-only, so it must be **writable by the
-`blog` user**), install the daily timer, and force the first run:
-
-```sh
-# metric dir — needs root to create under /var/lib, owned by the blog user
-sudo install -d -o blog -g blog -m 755 /var/lib/node_exporter/textfile
-
-cp ~/srv/blog/deploy/systemd/blog-wakatime.service \
-   ~/srv/blog/deploy/systemd/blog-wakatime.timer ~/.config/systemd/user/
-systemctl --user daemon-reload
-systemctl --user enable --now blog-wakatime.timer
-
-systemctl --user start blog-wakatime.service                    # force the first sync
-journalctl --user -u blog-wakatime.service -n 20 --no-pager     # "sync complete; wrote …"
-cat /var/lib/node_exporter/textfile/wakatime.prom               # the freshness metric
-```
-
-The sync is **decoupled** from the deploy timer (stats refresh daily regardless
-of commits). The script no-ops cleanly if `localhost/blog:latest` doesn't exist
-yet, so ordering against 3e is not critical. The `/now` page renders the prose
-from `content/now.md` plus these stats — but it **stays 404 until `now.md` is
-`status: published`** (that flip is the go-live switch).
 
 ### 4. Verify it's live
 
@@ -308,46 +282,7 @@ podman run --rm --volume blog-db:/app/data \
 See `deploy/secrets/README.md` "Rotating a box secret": edit the sops file,
 `podman secret rm` + re-create on the box, restart the consumer.
 
-### Force a WakaTime sync
-
-```sh
-ssh blog 'systemctl --user start blog-wakatime.service && journalctl --user -u blog-wakatime.service -n 20 --no-pager'
-```
-
-Runs the daily sync now instead of waiting for the timer. On success it upserts
-the one `WakaSnapshot` row and bumps the freshness metric; on failure it exits
-non-zero and leaves the previous row and metric untouched — stale beats broken.
-
-### Rotate the WakaTime token
-
-Regenerate at wakatime.com/oauth (personal OAuth token — API keys are write-only
-since Nov 2026 and return 403 on reads), update the sops file, then swap the podman
-secret. **No app restart** is needed — the sync is a one-shot that reads the
-secret fresh each run, so the next run (or a forced one) picks up the new value:
-
-```sh
-make secrets-edit                      # set wakatime_oauth_token to the new value; save re-encrypts
-ssh blog 'podman secret rm wakatime_oauth_token'
-sops -d --extract '["wakatime_oauth_token"]' deploy/secrets/secrets.sops.yaml | tr -d '\n' \
-  | ssh blog 'podman secret create wakatime_oauth_token -'
-ssh blog 'podman secret ls | grep wakatime'               # a piped create can fail silently; check it landed
-ssh blog 'systemctl --user start blog-wakatime.service'   # confirm the new token works
-```
-
-### The WakaTimeStale alert
-
-Fires when the last successful sync is > 48h old (`for: 1h`). 48h tolerates one
-missed daily run (a WakaTime blip); two misses means something is actually wrong.
-The page keeps serving the last snapshot with an honest "as of" date throughout —
-the alert, not a 500, is the signal. Triage:
-
-```sh
-ssh blog 'systemctl --user status blog-wakatime.service'
-ssh blog 'journalctl --user -u blog-wakatime -n 50 --no-pager'
-```
-
-Most likely a revoked/expired token (test it with curl from the laptop; rotate above) or a
-WakaTime outage.
+### Alert rule changes
 
 **Rule changes need a Prometheus reload.** A deploy lands a changed `rules.yml` on
 the box but does *not* reload Prometheus (it restarts only the app). After a
@@ -358,17 +293,49 @@ ssh blog 'podman exec prometheus promtool check rules /etc/prometheus/rules.yml'
 ssh blog 'curl -sS -X POST http://127.0.0.1:9090/-/reload'                        # activate
 ```
 
-**Synthetic test.** Deleting the metric file does *not* fire this alert — an
-absent metric yields no series, which correctly stays quiet (the same reason no
-`absent()` guard is needed before the first success). To exercise the firing
-path, forge an old timestamp and wait out the `for: 1h`:
+### Decommissioning the coding-activity telemetry (one-off, December 2026)
+
+The `/now` page used to show editor statistics, project names included. They were
+withdrawn (ADR-0005). The deploy removes the code and drops the table; the steps
+below clear what a deploy cannot reach. Steps 1 and 2 take the data off the live
+page at once, so run them **before** pushing the removal.
 
 ```sh
-ssh blog 'printf "# TYPE wakatime_last_success_timestamp_seconds gauge\nwakatime_last_success_timestamp_seconds %s\n" \
-  $(( $(date +%s) - 49*3600 )) > /var/lib/node_exporter/textfile/wakatime.prom'
-# watch Prometheus /alerts go Pending -> Firing, expect the email, then restore reality:
-ssh blog 'systemctl --user start blog-wakatime.service'
+# 1. Stop the daily job and remove its units (the script they call is gone from the repo).
+ssh blog 'systemctl --user disable --now blog-wakatime.timer; systemctl --user stop blog-wakatime.service;
+  rm -f ~/.config/systemd/user/blog-wakatime.service ~/.config/systemd/user/blog-wakatime.timer;
+  systemctl --user daemon-reload'
+
+# 2. Empty the stored snapshot now (the table itself is dropped by the next deploy's migrate).
+ssh blog 'podman exec -i app uv run --no-sync python manage.py shell' <<'PY'
+from django.db import connection
+connection.cursor().execute("DELETE FROM blog_wakasnapshot")
+PY
+curl -s https://jasonbirchall.dev/now | grep -c "Coding activity"     # expect 0
+
+# 3. Push the signed removal commit; wait for the deploy, then verify.
+curl -s https://jasonbirchall.dev/now | grep -c -e "Coding activity" -e "now-stats"   # expect 0
+ssh blog 'podman exec app uv run --no-sync python manage.py showmigrations blog' | tail -1   # [X] 0007_delete_wakasnapshot
+ssh blog 'podman exec -i app uv run --no-sync python manage.py shell' <<'PY'
+from django.db import connection
+print("snapshot table present:", "blog_wakasnapshot" in connection.introspection.table_names())   # False
+PY
+
+# 4. Clear the leftovers on the box: metric file, alert rule, credential.
+ssh blog 'rm -f /var/lib/node_exporter/textfile/wakatime.prom'
+ssh blog 'curl -sS -X POST http://127.0.0.1:9090/-/reload'              # drops the WakaTimeStale rule
+ssh blog 'podman secret rm wakatime_oauth_token && podman secret ls'    # expect 4 names
+ssh blog 'systemctl --user list-timers --all | grep -c wakatime'        # expect 0
 ```
+
+Then, from the laptop: `make secrets-edit` and delete the `wakatime_oauth_token`
+line, and revoke the token at wakatime.com/oauth. Neither is done by the deploy.
+
+**What this does not erase.** Dropping a table leaves its bytes in free pages of
+`db.sqlite3` until a `VACUUM`, and Litestream's replica in Object Storage holds
+earlier generations of the database (bucket versioning keeps overwritten objects
+too). Those are private, but they still contain the project names. Purging them
+is a separate, deliberate step; do not delete backups casually.
 
 ### SSH keys & commit signing
 

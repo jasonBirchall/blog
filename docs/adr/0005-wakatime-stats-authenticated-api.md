@@ -1,6 +1,6 @@
 # ADR-0005: WakaTime stats via the authenticated API, key on the box
 
-- Status: Accepted
+- Status: Withdrawn (2026-12-22); see the final amendment
 - Date: 2026-07-07
 
 ## Context
@@ -103,3 +103,45 @@ What changes in the consequences:
   the sops example asks for the expiry to be recorded next to the value.
 - **Rotation gained a verification step.** A piped `podman secret create`
   can fail silently; the runbook now lists secrets after creating one.
+
+## Amendment 2026-12-22: withdrawn; the telemetry is removed
+
+**The decision is reversed.** The `/now` page no longer shows coding-activity
+statistics, and the site no longer collects or stores them.
+
+Two things were wrong, one in the build and one in the design:
+
+- **The deny-list in decision 3 was never connected.** `parse_stats` accepted
+  `hidden_projects`, and a unit test exercised it, but `sync_wakatime` called
+  `parse_stats` without it. Every project in the account's weekly top ten was
+  published from the first sync, employer and private repository names
+  included. The test passed because it tested the parser, not the path from
+  the command to the page.
+- **A deny-list fails open.** Even connected, a new repository would have been
+  public until someone remembered to hide it. For names that may be
+  confidential, the default has to be "not published".
+
+Separately, activity metrics are not what the site is for: it should show
+engineering outcomes, not hours and language percentages.
+
+What was removed: the domain module, the `sync_wakatime` command, the
+`WakaSnapshot` model (migration `0007` drops the table and its row), the stats
+partial and its styles, the daily timer and its script, the `WakaTimeStale`
+rule, and the secret's place in the provisioning docs. Nothing else consumed
+the data; the alert and the freshness metric existed only to watch the sync.
+
+What a deploy does not do, and the runbook's decommissioning section covers:
+stopping the timer already installed on the box, deleting the metric file,
+reloading Prometheus, removing the podman secret and the sops entry, and
+revoking the token at WakaTime.
+
+Residual exposure:
+
+- The names were public on `/now` until December 2026. Copies made by
+  third parties in that time (search caches, web archives) are outside this
+  repository's control.
+- Earlier generations of the database in the Litestream replica still contain
+  the snapshot row. They are private; purging them is a separate decision.
+
+If statistics are ever wanted again, that is a new ADR, and it starts from an
+allow-list and a test that drives the whole path to the rendered page.
