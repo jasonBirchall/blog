@@ -1,5 +1,14 @@
 {% extends "base.html" %}
+{% block title %}{{ site_name }}{% if intro %} &middot; {{ intro.title }}{% endif %}{% endblock %}
 {% block content %}
+  {% if intro and page.number == 1 %}
+  <header class="intro">
+    <h1>{{ intro.title }}</h1>
+    {# body_html is nh3-sanitised upstream at sync time, as in post_detail. #}
+    {{ intro.body_html|safe }}
+  </header>
+  {% else %}
   <h1>{{ site_name }}</h1>
+  {% endif %}
   {% include "partials/stream.html" %}
 {% endblock %}

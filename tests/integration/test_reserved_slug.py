@@ -1,20 +1,21 @@
 """Integration specs for the reserved-slug convention.
 
-A published reserved doc (now, about, …) is synced through the normal pipeline
-but must appear in none of the home stream, feed, archive, search index, tag
-counts, or the post sitemap; `/posts/<slug>` redirects to `/<slug>`; and each
-reserved slug is listed in the sitemap as a static page.
+A published reserved doc (now, about, home, …) is synced through the normal
+pipeline but must appear in none of the home stream, feed, archive, search
+index, tag counts, or the post sitemap; `/posts/<slug>` redirects to the page's
+own route; and that route is listed in the sitemap as a static page.
 
-The specs are parametrised over RESERVED_SLUGS, so adding the next reserved slug
-to that frozenset is the only change needed here.
+The specs are parametrised over RESERVED_PAGES, so adding the next reserved slug
+to that mapping is the only change needed here.
 """
 
 import xml.etree.ElementTree as ET
+from urllib.parse import urlparse
 
 import pytest
 from django.test import Client
 
-from blog.enums import RESERVED_SLUGS
+from blog.enums import RESERVED_PAGES
 from blog.feeds import PostFeed
 from blog.search import search_posts
 from blog.sync import sync_content
@@ -23,7 +24,7 @@ from blog.views import _published_posts
 pytestmark = pytest.mark.django_db
 
 VOCAB = ["python"]
-RESERVED = sorted(RESERVED_SLUGS)
+RESERVED = sorted(RESERVED_PAGES)
 _NS = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
 
 
@@ -68,6 +69,12 @@ class DescribeExclusionFromListings:
         _sync(_both(reserved))
         assert {post.slug for post in _published_posts()} == {"a"}
 
+    def it_is_absent_from_the_archive(self, reserved: str, client: Client) -> None:
+        _sync(_both(reserved))
+        archive = client.get("/archive/").content.decode()
+        assert f"{reserved.title()} Uniquetitle" not in archive
+        assert "/posts/a" in archive
+
     def it_is_absent_from_the_feed(self, reserved: str) -> None:
         _sync(_both(reserved))
         assert {item.slug for item in PostFeed().items()} == {"a"}
@@ -105,14 +112,11 @@ class DescribeRouting:
         _sync(_both(reserved))
         response = client.get(f"/posts/{reserved}")
         assert response.status_code == 301
-        assert response["Location"] == f"/{reserved}"
+        assert response["Location"] == RESERVED_PAGES[reserved]
 
     def it_lists_the_reserved_slug_in_the_sitemap_as_a_static_page(
         self, reserved: str, client: Client
     ) -> None:
         _sync(_both(reserved))
         locations = _locations(client.get("/sitemap.xml").content)
-        assert any(
-            loc.endswith(f"/{reserved}") and not loc.endswith(f"/posts/{reserved}")
-            for loc in locations
-        )
+        assert RESERVED_PAGES[reserved] in {urlparse(loc).path for loc in locations}

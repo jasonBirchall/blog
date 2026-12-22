@@ -36,6 +36,9 @@ class PostFeed(Feed):
     def author_name(self) -> str:
         return settings.SITE_AUTHOR
 
+    def author_link(self) -> str:
+        return settings.SITE_URL
+
     def feed_url(self) -> str:
         return "/feed.xml"
 

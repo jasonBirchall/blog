@@ -8,7 +8,7 @@ import datetime
 
 from django.contrib.sitemaps import Sitemap
 
-from blog.enums import RESERVED_SLUGS, Status
+from blog.enums import RESERVED_PAGES, RESERVED_SLUGS, Status
 from blog.models import Post, Tag
 
 
@@ -46,13 +46,13 @@ class TagSitemap(Sitemap):
 
 
 class StaticSitemap(Sitemap):
-    """Hand-authored top-level pages that are not posts (e.g. /now, /about)."""
+    """Hand-authored top-level pages that are not posts: /, /now, /about."""
 
     changefreq = "monthly"
     priority = 0.5
 
     def items(self) -> list[str]:
-        return ["/now", "/about"]
+        return sorted(RESERVED_PAGES.values())
 
     def location(self, item) -> str:
         return item

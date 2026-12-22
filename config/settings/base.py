@@ -9,9 +9,13 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 # Controlled tag vocabulary (flat list of slugs). Source of truth for tags.
 TAG_VOCABULARY_PATH = BASE_DIR / "tags.yml"
 
-# Site metadata (used by the Atom feed and Wayback snapshots). Customise these.
-SITE_NAME = "blog"
-SITE_DESCRIPTION = "A personal linkblog and hub."
+# Site metadata: page titles, meta and Open Graph tags, the Atom feed, canonical
+# URLs and Wayback snapshots all read these. SITE_URL has no trailing slash.
+SITE_NAME = "Jason Birchall"
+SITE_DESCRIPTION = (
+    "Safety, reliability and resilience engineering, explored through research, "
+    "practical experimentation and software development."
+)
 SITE_AUTHOR = "Jason Birchall"
 SITE_URL = "https://jasonbirchall.dev"
 

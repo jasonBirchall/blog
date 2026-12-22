@@ -11,11 +11,11 @@ I'm Jason Birchall. I'm a student of complex systems: how they work, how they fa
 
 ## What I do
 
-Most of my work is building internal tools for development teams (read Platform Engineering). Things like deploy pipelines, paved roads, and sensible defaults that make engineering organisations faster and safer. For the last few years that's meant leading site reliability engineering (SRE) for GOV.UK, trying my best to make platform engineering work in a large organisation with a high throughput site. In August 2026 I'm joining Mozilla as a staff engineer to work on their extensions ecosystem. It'll be something a little different, but I'll look at leaning on my experience building good quality software and software teams.
+Most of my work is building internal tools for development teams (read Platform Engineering). Things like deploy pipelines, paved roads, and sensible defaults that make engineering organisations faster and safer. For several years that meant leading site reliability engineering (SRE) for GOV.UK, trying my best to make platform engineering work in a large organisation with a high throughput site. In August 2026 I joined Mozilla as a staff engineer to work on their extensions ecosystem. It's something a little different, but I lean on my experience building good quality software and software teams.
 
 ## Disclosures
 
-The views here are mine. I've worked for organisations whose work I care about, GOV.UK now and Mozilla from August, but nothing on this site is written on their behalf, and nothing has been reviewed or approved by them. If a post is wrong, it's wrong because of me. Feel free to shout or debate me using the Mastodon link below. I'd love to hear your thoughts.
+The views here are mine. I've worked for organisations whose work I care about, GOV.UK before and Mozilla now, but nothing on this site is written on their behalf, and nothing has been reviewed or approved by them. If a post is wrong, it's wrong because of me. Feel free to shout or debate me using the Mastodon link below. I'd love to hear your thoughts.
 
 Nothing here is sponsored. Nobody has paid me to write about a product, a tool, or anything else, and there are no affiliate links. I mention tools because I use them. If that ever changes, I'll disclose it in the post itself and note it here.
 

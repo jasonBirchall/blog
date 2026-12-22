@@ -20,7 +20,9 @@ class Status(StrEnum):
     PUBLISHED = "published"
 
 
-# Slugs that render at their own top-level route (e.g. /now), not /posts/<slug>.
-# A reserved slug is synced through the normal content pipeline but excluded from
-# the home stream, feed, archive, tag counts, search index, and the post sitemap.
-RESERVED_SLUGS = frozenset({"now", "about"})
+# Slugs that render at their own top-level route (e.g. /now), not /posts/<slug>,
+# mapped to that route. A reserved slug is synced through the normal content
+# pipeline but excluded from the home stream, feed, archive, tag counts, search
+# index, and the post sitemap. `home` is the homepage introduction.
+RESERVED_PAGES = {"now": "/now", "about": "/about", "home": "/"}
+RESERVED_SLUGS = frozenset(RESERVED_PAGES)

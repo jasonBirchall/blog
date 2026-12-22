@@ -164,6 +164,10 @@ img { max-width: 100%; height: auto; }
 .post-footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-family: var(--sans); font-size: 0.85rem; color: var(--muted); }
 .post-footer a { color: var(--muted); }
 
+/* Home: the authored introduction (content/home.md), ruled off from the stream. */
+.intro { margin-bottom: 2.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--rule); }
+.intro > :last-child { margin-bottom: 0; }
+
 /* Home stream: reverse-chron list of entries, with pagination at the foot. */
 .stream { list-style: none; padding: 0; margin: 0; }
 .entry { margin: 0 0 2rem; }

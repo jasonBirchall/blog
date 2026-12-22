@@ -18,7 +18,10 @@ def _published_posts():
 
 def home(request: HttpRequest) -> HttpResponse:
     page = Paginator(_published_posts(), _PAGE_SIZE).get_page(request.GET.get("page"))
-    return render(request, "home.html", {"page": page})
+    # The introduction is authored in content/home.md. Unlike /now and /about it
+    # is optional: the stream must still render if the file is absent or a draft.
+    intro = Post.objects.filter(_PUBLISHED, slug="home").first()
+    return render(request, "home.html", {"page": page, "intro": intro})
 
 
 def search(request: HttpRequest) -> HttpResponse:
