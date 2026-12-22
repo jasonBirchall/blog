@@ -16,11 +16,15 @@ than a feed of everything I've ever done. Derek Sivers
 
 These are the things I'm reading and thinking about. Most of them are still at the stage of questions.
 
-1 **Safety as a platform capability.** Platform teams already try to make the reliable way the easy way. I'm interested in whether the same can be done for safety, so that a team gets it by default from the paved road.
-2 **Human judgement.** Where a person's judgement is the thing keeping a system safe, and what happens to that judgement as more of the work around it is automated.
-3 **Signal-based safety decisions.** How to make a decision about safety from signals that are partial and noisy, and how to tell afterwards whether it was a good one.
-4 **AI-native engineering environments.** What an engineering environment looks like when people and AI agents both work in it. I wrote about this in [[building-an-ai-native-engineering-team]].
-5 **Independent verification of agent-written changes.** How a team gets evidence that a change made by an agent does what it claims, produced by something other than the agent.
+1. **Safety as a platform capability.** Platform teams already try to make the reliable way the easy way. I'm interested in whether the same can be done for safety, so that a team gets it by default from the paved road.
+
+2. **Human judgement.** Where a person's judgement is the thing keeping a system safe, and what happens to that judgement as more of the work around it is automated.
+
+3. **Signal-based safety decisions.** How to make a decision about safety from signals that are partial and noisy, and how to tell afterwards whether it was a good one.
+
+4. **AI-native engineering environments.** What an engineering environment looks like when people and AI agents both work in it. I wrote about this in [[building-an-ai-native-engineering-team]].
+
+5. **Independent verification of agent-written changes.** How a team gets evidence that a change made by an agent does what it claims, produced by something other than the agent.
 
 ## Open questions
 
