@@ -40,4 +40,4 @@ I built this site the way I wish more of the web worked, which mostly means leav
 
 The stack is small on purpose: Django, SQLite, one Hetzner box, rootless Podman. Everything you're reading started as a Markdown file in git, and the site rebuilds itself by pulling signed commits, so the server holds no credentials worth stealing. A few hundred lines of hand-written CSS cover the lot.
 
-It's all free software: source on Codeberg, code under MIT, prose under CC BY-SA 4.0. Take what's useful.
+It's all free software: [source on Codeberg](https://codeberg.org/jasonbirchall/blog), code under MIT, prose under CC BY-SA 4.0. Take what's useful.
