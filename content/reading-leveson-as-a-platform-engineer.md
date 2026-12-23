@@ -5,6 +5,7 @@ date: 2026-12-23
 kind: essay
 tags: [safety-engineering, reliability-engineering, platform-engineering]
 status: published
+discuss: https://fosstodon.org/@jasonbirchall/117835504510911575
 ---
 
 _Why reliable components don't necessarily lead to a safe system._
