@@ -7,48 +7,48 @@ tags: [safety-engineering, reliability-engineering, platform-engineering]
 status: published
 ---
 
-Why reliable components don't necessarily make a safe system.
+Why reliable components don't necessarily lead to a safe system.
 
-I've spent quite a bit of my career working with systems where reliability really matters. I've supported applications where people's health and lives were potentially at risk, and I've been an incident responder and incident commander on systems where downtime had significant financial consequences.
+I've spent a lot of my career working on systems where reliability is absolutely critical. I've worked on systems where people's lives and health were at stake and I've been an incident responder and incident commander on systems where the cost of downtime was very much in the pocket book.
 
-Something I've always found particularly interesting is the retrospective. If you keep pulling on the thread of an incident, you quite often find yourself looking at things that have very little to do with the software itself.
+Something I've always found fascinating is the retrospective. If you keep pulling on the thread of an incident you quite often end up looking at things that have nothing to do with the software at all.
 
 ## A production incident
 
-I remember an incident where we noticed a number of shared services in a multi-tenant production cluster were being deleted. We declared an incident and went through the usual process of trying to work out what was happening.
+We were aware of an incident where a number of the shared services within a multi-tenant production cluster were being deleted. We raised an incident and went through the normal process of trying to establish what was going on.
 
-It turned out that an engineer was running a command against what they thought was a development environment. They were actually pointing at production.
+It transpired that an engineer was running a command against what they thought was a dev environment. They were in fact pointing at production.
 
-We stopped the deletions and recovered the services. But it was in the aftermath of the incident that I started thinking about some rather different questions.
+We stopped the deletions and got the services back. It was in the wake of the incident that I started thinking about a whole different set of questions.
 
-How had the engineer been given access to production? What did our onboarding process look like? Had we given them enough context to understand the environment they were working in? Did they have someone to ask if they were unsure?
+How the engineer got access to production? What was our onboarding process like? Had we given them sufficient context to understand the environment they were working in? Did they have a point of contact they could go to if they had any questions?
 
-The command itself had done what it was supposed to do. Making it more reliable wouldn't have prevented the incident.
+The command did exactly what it was meant to do. Making it more reliable wouldn't have stopped the incident.
 
 ## Reading Leveson
 
-I started looking for research that approached these sorts of problems more systemically. One of the books I came across was "Engineering a Safer World: Systems Thinking Applied to Safety," by Nancy Leveson. I also read quite a bit of John Allspaw's work.
+I started looking for research that was more systematic in its approach to these sorts of problems. One of the books I came across was 'Engineering a Safer World: Systems Thinking Applied to Safety' by Nancy Leveson. I also read a fair bit of John Allspaw.
 
-What I found particularly interesting about Leveson was that she had modelled something I'd seen in practice but hadn't really been able to articulate.
+What was so interesting about Leveson was that she had actually modelled something that I'd seen in practice but had never really been able to put into words.
 
-In Chapter Two she challenges the assumption that improving the reliability of individual components necessarily improves the safety of the system. Reliability is concerned with whether something performs as specified under given conditions. Safety is concerned with preventing unacceptable losses. The two are related, but they aren't the same thing.
+In Ch2 she challenges the notion that improving the reliability of the individual components will in any way improve the safety of the system. Reliability is about whether the component performs as specified under the specified conditions. Safety is about preventing unacceptable loss. They're related, but they're not the same.
 
-In the production incident, the deletion mechanism worked. The problem was in the relationship between the tooling, the engineer, their understanding of the environment, and the organisational processes around them. Safety, in this view, is an emergent property of the system as a whole.
+The deletion mechanism itself worked. The problem was in the relationship between the tooling, the engineer and their understanding of the environment and the processes that existed around them. Safety in that scenario was an emergent property of the system as a whole.
 
 ## What are we actually trying to prevent?
 
-As a tech lead, I used to run risk sessions where we'd work through the various components of a system, look at what might happen if each one failed, and consider the impact and potential mitigations.
+As a tech lead, I used to run risk sessions where we'd go through the various parts of the system, consider what would happen if each failed, and assess the impact and mitigation.
 
-I still think there's value in doing that. What I've started to question is whether we're looking through quite a narrow lens.
+I still think there's value in that. What I'm starting to question is whether we're looking at it through such a narrow lens.
 
-Perhaps a better place to start is by asking what losses we're actually trying to prevent. An application that answers a fairly trivial question has a very different set of consequences from one that supports a threat-to-life service. The amount of effort we put into reliability ought to reflect those differences.
+Perhaps the best place to start is by asking what losses we're actually trying to avoid. The consequences of an application that just answers a fairly trivial question are very different from the consequences of one that supports a life-threatening service. The amount of effort we put into reliability should reflect that.
 
-And sometimes the things we need to change aren't technical at all. They might be how we onboard people, how we communicate risk, or how we give engineers the context they need to make decisions.
+Sometimes the things we need to change aren't technical at all. They could be as much to do with how we onboard people, how we communicate risk or how we give engineers the context they need to make decisions.
 
 ## Final thoughts
 
-The more I read about safety engineering, the more I find myself looking beyond the individual components that we build and operate.
+The more I read about safety engineering the more I find myself looking beyond the individual bits and pieces that we build and operate.
 
-I don't think we need to stop caring about reliability. I do think we need to be a little more deliberate about what we're trying to achieve by making something reliable.
+I don't think we need to stop caring about reliability. I do think we need to be a bit more mindful about what it is we're actually trying to achieve by making something reliable.
 
-Perhaps the question we should be asking is not just whether our systems work, but what can happen when they do.
+Perhaps the question we should be asking is not simply whether our systems work, but what happens when they do.
