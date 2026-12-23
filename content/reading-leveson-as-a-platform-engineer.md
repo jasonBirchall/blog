@@ -7,7 +7,7 @@ tags: [safety-engineering, reliability-engineering, platform-engineering]
 status: published
 ---
 
-Why reliable components don't necessarily lead to a safe system.
+_Why reliable components don't necessarily lead to a safe system._
 
 I've spent a lot of my career working on systems where reliability is absolutely critical. I've worked on systems where people's lives and health were at stake and I've been an incident responder and incident commander on systems where the cost of downtime was very much in the pocket book.
 
