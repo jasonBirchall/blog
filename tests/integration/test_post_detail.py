@@ -113,3 +113,23 @@ class DescribeEditDate:
     def it_omits_the_updated_date_when_absent(self, client: Client) -> None:
         _sync({"a.md": ESSAY})
         assert "2026-06-15" not in client.get("/posts/an-essay").content.decode()
+
+
+TOOT = "https://fosstodon.org/@someone/113700000000000000"
+DISCUSSED = ESSAY.replace("status: published\n", f"status: published\ndiscuss: {TOOT}\n")
+
+
+class DescribeDiscussionLink:
+    def it_links_to_the_discussion_and_names_where_it_is(self, client: Client) -> None:
+        _sync({"a.md": DISCUSSED})
+        html = client.get("/posts/an-essay").content.decode()
+        assert f'<a href="{TOOT}">Discuss this post on fosstodon.org</a>' in html
+
+    def it_shows_no_discussion_link_without_one(self, client: Client) -> None:
+        _sync({"a.md": ESSAY})
+        assert "Discuss this post" not in client.get("/posts/an-essay").content.decode()
+
+    def it_drops_the_link_when_the_field_is_removed(self, client: Client) -> None:
+        _sync({"a.md": DISCUSSED})
+        _sync({"a.md": ESSAY})
+        assert "Discuss this post" not in client.get("/posts/an-essay").content.decode()

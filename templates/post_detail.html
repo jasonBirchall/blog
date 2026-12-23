@@ -23,6 +23,9 @@
     {% if post.tags.all %}
     <p class="tags">{% for tag in post.tags.all %}<a href="/tags/{{ tag.slug }}">{{ tag.slug }}</a>{% if not forloop.last %} {% endif %}{% endfor %}</p>
     {% endif %}
+    {% if post.discuss_url %}
+    <p class="discuss"><a href="{{ post.discuss_url }}">Discuss this post on {{ post.discuss_host }}</a></p>
+    {% endif %}
   </footer>
 </article>
 {% endblock %}

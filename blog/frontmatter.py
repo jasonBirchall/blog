@@ -13,12 +13,14 @@ from typing import Annotated, Literal
 
 import yaml
 from pydantic import (
+    AnyUrl,
     BaseModel,
     ConfigDict,
     Field,
     HttpUrl,
     StringConstraints,
     TypeAdapter,
+    UrlConstraints,
     ValidationError,
 )
 
@@ -28,6 +30,7 @@ from blog.tags import SLUG_PATTERN
 _FENCE = "---"
 
 Slug = Annotated[str, StringConstraints(pattern=SLUG_PATTERN.pattern)]
+HttpsUrl = Annotated[AnyUrl, UrlConstraints(allowed_schemes=["https"], host_required=True)]
 
 
 class FrontmatterError(Exception):
@@ -56,6 +59,8 @@ class _Spine(_Strict):
     updated: datetime.date | None = None
     tags: list[Slug]
     status: Status
+    # Where readers can reply (a Mastodon toot, say); the site hosts no comments.
+    discuss: HttpsUrl | None = None
 
 
 class EssayFrontmatter(_Spine):

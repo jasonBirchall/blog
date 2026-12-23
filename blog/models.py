@@ -5,6 +5,8 @@ derived projection synced from them. `kind`/`status` reuse the framework-free
 enums so the DB and the parser share one vocabulary.
 """
 
+from urllib.parse import urlsplit
+
 from django.db import models
 
 from blog.enums import Kind, Status
@@ -38,6 +40,8 @@ class Post(models.Model):
     quote_text = models.TextField(blank=True)
     quote_source = models.CharField(max_length=200, blank=True)
     quote_url = models.URLField(blank=True)
+    # Where readers can reply to the post, off-site (blank for no discussion).
+    discuss_url = models.URLField(blank=True)
     # Derived from body_markdown on sync; left blank until then.
     body_html = models.TextField(blank=True)
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=Status.DRAFT.value)
@@ -54,3 +58,8 @@ class Post(models.Model):
 
     def __str__(self) -> str:
         return f"{self.kind}: {self.title}"
+
+    @property
+    def discuss_host(self) -> str:
+        """The discussion's host, so the link can say where it leads."""
+        return urlsplit(str(self.discuss_url)).hostname or ""

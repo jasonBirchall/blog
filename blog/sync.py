@@ -140,6 +140,7 @@ def sync_content(
                     "excerpt": _excerpt(doc.body, index),
                     "status": frontmatter.status.value,
                     "is_active": True,
+                    "discuss_url": str(frontmatter.discuss) if frontmatter.discuss else "",
                     **_block_fields(frontmatter),
                 },
             )

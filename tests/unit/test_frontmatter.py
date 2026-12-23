@@ -145,3 +145,29 @@ class DescribeRoundTrip:
     def it_preserves_the_body_verbatim(self) -> None:
         body = "# Heading\n\nA paragraph with a [link](https://example.com).\n\nMore."
         assert parse_document(_doc(ESSAY, body=body)).body == body
+
+
+class DescribeTheDiscussionLink:
+    def it_is_absent_by_default(self) -> None:
+        assert parse_document(_doc(ESSAY)).frontmatter.discuss is None
+
+    def it_accepts_an_https_url_on_any_kind(self) -> None:
+        for frontmatter in (ESSAY, LINK, QUOTE):
+            doc = parse_document(_doc(frontmatter + "discuss: https://fosstodon.org/@a/1\n"))
+            assert str(doc.frontmatter.discuss) == "https://fosstodon.org/@a/1"
+
+    @pytest.mark.parametrize(
+        "value",
+        [
+            "http://fosstodon.org/@a/1",  # plain http: readers are sent off-site
+            "javascript:alert(1)",
+            "//fosstodon.org/@a/1",
+            "fosstodon.org/@a/1",
+            "not a url",
+            "''",
+            "[https://fosstodon.org/@a/1]",
+        ],
+    )
+    def it_rejects_anything_but_an_https_url(self, value: str) -> None:
+        with pytest.raises(FrontmatterError, match="discuss"):
+            parse_document(_doc(ESSAY + f"discuss: {value}\n"))
