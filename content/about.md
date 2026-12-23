@@ -2,7 +2,7 @@
 title: About
 slug: about
 date: 2026-07-07
-updated: 2026-12-22
+updated: 2026-12-23
 kind: note
 tags: []
 status: published
@@ -14,7 +14,7 @@ I'm Jason Birchall. I'm a student of complex systems: how they work, how they fa
 
 Most of my work is building internal tools for development teams (read Platform Engineering). Things like deploy pipelines, paved roads, and sensible defaults that make engineering organisations faster and safer. For several years that meant leading site reliability engineering (SRE) for GOV.UK, trying my best to make platform engineering work in a large organisation with a high throughput site. In August 2026 I joined Mozilla as a staff engineer to work on their extensions ecosystem. It's something a little different, but I lean on my experience building good quality software and software teams.
 
-Alongside work I study Computer Science part-time with the Open University.
+I studied Computer Science part-time with the Open University alongside full-time work, and graduated with first-class honours. I enjoyed it enough that I'm about to start a master's in systems engineering, which is where the questions on this site have been leading me.
 
 ## What I'm interested in
 
