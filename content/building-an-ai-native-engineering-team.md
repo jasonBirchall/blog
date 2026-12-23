@@ -1,5 +1,5 @@
 ---
-title: "Beyond Prompt Engineering: Building an AI-Native Engineering Team"
+title: "Harness engineering for an AI-native platform team"
 slug: building-an-ai-native-engineering-team
 date: 2026-11-30
 kind: essay
