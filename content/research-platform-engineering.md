@@ -4,7 +4,7 @@ slug: research-platform-engineering
 date: 2026-12-22
 kind: note
 tags: [reliability-engineering, ai-native-engineering]
-status: draft
+status: published
 ---
 
 Platform engineering is most of what I do: building the internal tools, deploy pipelines, paved roads and sensible defaults that make engineering organisations faster and safer. I'm interested in platforms as the place where safe and reliable ways of working are either made easy or left to chance.

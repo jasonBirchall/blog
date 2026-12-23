@@ -4,7 +4,7 @@ slug: research-ai-native-engineering
 date: 2026-12-22
 kind: note
 tags: [platform-engineering]
-status: draft
+status: published
 ---
 
 AI-native engineering covers engineering environments and practices designed for people and AI agents working together. My interest is less in which model is best and more in the environment the model works in: its tools, its context, its feedback and the checks on what it produces.

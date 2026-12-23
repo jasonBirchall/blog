@@ -4,7 +4,7 @@ slug: research-safety-engineering
 date: 2026-12-22
 kind: note
 tags: [reliability-engineering, resilience-engineering, complex-systems]
-status: draft
+status: published
 ---
 
 Safety engineering asks how a system could cause harm that nobody is willing to accept, and what would have to be true for it not to. I come to it from site reliability and platform engineering, so this page starts with questions and not with findings.

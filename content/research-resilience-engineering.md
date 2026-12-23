@@ -4,7 +4,7 @@ slug: research-resilience-engineering
 date: 2026-12-22
 kind: note
 tags: [safety-engineering, reliability-engineering, complex-systems]
-status: draft
+status: published
 ---
 
 Resilience engineering studies how systems keep working when conditions change in ways nobody planned for. I'm interested in complex systems, how they fail and what we can learn from those failures, and this is the field that asks the companion question: what is it that makes things go right most of the time?
